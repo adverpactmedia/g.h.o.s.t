@@ -175,7 +175,8 @@ export function speechLocaleForLanguage(
 export function makeSpokenSummary(
   result: Pick<MeetingResult, "summary" | "decisions" | "actionItems">
 ) {
-  const summary = cleanSentence(result.summary);
+  const cleanedSummary = cleanSentence(result.summary);
+  const summary = cleanedSummary ? `${cleanedSummary}.` : "";
 
   const decisions = result.decisions.length
     ? `Decisions: ${result.decisions
