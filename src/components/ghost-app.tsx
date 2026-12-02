@@ -1074,6 +1074,10 @@ export default function GhostApp() {
                     <ArrowDownToLine size={15} />
                     Blueprint (.md)
                   </button>
+                  <button className="secondary-button" onClick={() => copy(buildBlueprintMarkdown(active, false))}>
+                    <Copy size={15} />
+                    Copy Blueprint
+                  </button>
                   <button className="secondary-button" onClick={() => exportMeeting(active, true)}>
                     <ArrowDownToLine size={15} />
                     Blueprint + Transcript (.md)
