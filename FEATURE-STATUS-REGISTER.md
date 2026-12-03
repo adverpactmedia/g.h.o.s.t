@@ -14,6 +14,10 @@
 
 Documentation and code existence are not substitutes for real deployed behavior. A checklist with unchecked cases is not acceptance evidence.
 
+## Product role
+
+G.H.O.S.T. is the meeting-intelligence companion in the wider STABLOCITY operating-platform direction. It captures supported conversations and produces reviewable meeting records; STABLOCITY is responsible for turning approved commitments into managed company work. See `STABLOCITY-OPERATING-PLATFORM-STRATEGY.md`. This direction does not mean that CRM handoff or task tracking is already verified.
+
 ## Feature register
 
 | Capability | Status | Evidence and boundary |
