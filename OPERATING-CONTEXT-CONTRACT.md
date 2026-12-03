@@ -131,3 +131,7 @@ A release cannot claim a unified operating context until tests prove:
 10. Revenue metrics distinguish actual, expected, at-risk and unknown values.
 
 **Release status:** contract definition only. Each adapter and acceptance gate requires implementation and evidence.
+
+## G.H.O.S.T. adapter status
+
+G.H.O.S.T. remains a local-first meeting intelligence client. The contract does not introduce cloud sync or automatic task creation. Structured export and authenticated handoff remain implementation and acceptance work.
