@@ -127,3 +127,7 @@ The sender and receiver code has been added to the repositories and the import p
 ## Additional API protection
 
 Analysis polling now uses a short-lived signed token tied to the Gemini interaction ID. This reduces the risk of another visitor retrieving a poll result using only a guessed or exposed interaction ID. It does not replace user authentication, distributed abuse controls or cloud account permissions.
+
+## Feature status register
+
+See [FEATURE-STATUS-REGISTER.md](https://github.com/adverpactmedia/g.h.o.s.t/blob/main/FEATURE-STATUS-REGISTER.md) for evidence-backed capability status and release/marketing restrictions.
