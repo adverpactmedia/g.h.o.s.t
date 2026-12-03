@@ -2,7 +2,7 @@ name: GHOST checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, work/shared-operating-context-dec02]
 jobs:
   verify:
     runs-on: ubuntu-latest
