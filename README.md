@@ -102,6 +102,10 @@ For the most reliable first test of shared-tab audio, use a current desktop Chro
 npm install
 cp .env.example .env.local
 
+## Role in the STABLOCITY operating platform
+
+G.H.O.S.T. is the meeting-intelligence companion. Its role is to turn supported conversations into reviewable decisions and commitments that can flow into STABLOCITY for approved follow-through. See [STABLOCITY-OPERATING-PLATFORM-STRATEGY.md](STABLOCITY-OPERATING-PLATFORM-STRATEGY.md). The authenticated handoff and managed task lifecycle remain separate acceptance gates.
+
 ## STABLOCITY complimentary companion
 
 G.H.O.S.T. is also made available at no separate charge to STABLOCITY licence holders and users. It remains an optional, separately operated service. It is not installed in STABLOCITY and is never included in the STABLOCITY source-code ZIP or customer handover archive. STABLOCITY users receive access to the hosted G.H.O.S.T. application, not its source code, hosting rights or ownership.
