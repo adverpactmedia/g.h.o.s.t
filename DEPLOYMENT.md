@@ -110,6 +110,10 @@ For initial testing, keep the Vercel deployment protected and share access only 
 
 Do not expose the application to unrestricted public traffic until authentication or an effective access-control layer and reliable usage limits are in place.
 
+## Feature availability status
+
+The source code contains implementations at different verification stages. Consult [FEATURE-STATUS-REGISTER.md](https://github.com/adverpactmedia/g.h.o.s.t/blob/main/FEATURE-STATUS-REGISTER.md) before advertising or relying on any capability. Only items marked **Live and verified** may be described as currently available. A successful Vercel deployment or CI build does not prove Gemini credentials, quota, browser capture, transcription, analysis, local history or export work in the target environment.
+
 ## Production verification
 
 Run these checks before accepting the deployment:
