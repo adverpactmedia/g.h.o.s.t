@@ -17,7 +17,7 @@ export function createPollToken(interactionId: string, secret: string, nowMs = D
 export function validPollToken(interactionId: string, token: string, secret: string, nowMs = Date.now()): boolean {
   if (Buffer.byteLength(secret, "utf8") < 32) return false;
   const [rawExpires, signature, extra] = token.split(".");
-  if (!rawExpires || !signature || extra !== undefined || !/^\\d{10}$/.test(rawExpires)) return false;
+  if (!rawExpires || !signature || extra !== undefined || !/^\d{10}$/.test(rawExpires)) return false;
   const expires = Number(rawExpires);
   const now = Math.floor(nowMs / 1000);
   if (!Number.isSafeInteger(expires) || expires <= now || expires > now + 31 * 60) return false;
