@@ -8,7 +8,9 @@ G.H.O.S.T. turns a recorded conversation or pasted transcript into a structured 
 
 ## What G.H.O.S.T. produces
 
-Each Meeting Blueprint includes:
+The implemented Blueprint format is designed to include the following sections. Their accuracy and completeness depend on the source transcript and model output; review every result. See [FEATURE-STATUS-REGISTER.md](https://github.com/adverpactmedia/g.h.o.s.t/blob/main/FEATURE-STATUS-REGISTER.md) for current verification status.
+
+
 
 - **Meeting Summary:** the objective, main friction and alignment.
 - **Decision Intelligence:** separates confirmed, tentative, reversed and unresolved decisions.
@@ -39,22 +41,21 @@ AI-generated content can be incomplete or incorrect. Review every decision, owne
 
 You can also paste an existing transcript instead of recording.
 
-## Current capabilities
+## Implemented source capabilities — deployment acceptance pending
 
-- Browser microphone recording.
-- Browser shared-tab audio recording where supported.
-- Transcript review before analysis.
-- Transcript import by pasting text.
-- Gemini-powered transcription and meeting analysis.
-- Four writing styles: Direct, Warm, Executive and Casual.
-- User-selected Blueprint output language.
-- Automatic audio language identification through Gemini transcription.
-- Saved meeting history in the current browser.
-- Spoken recap using browser speech synthesis.
-- Copy and Markdown export.
-- Open a generated follow-up draft in the user's email application via a prefilled `mailto:` link.
-- Export of the Blueprint with or without the original transcript.
-- Delete saved meeting records from the current browser.
+The source code contains implementations for the following workflows. This is not a claim that every capability has passed current deployed browser/provider acceptance. Check [FEATURE-STATUS-REGISTER.md](https://github.com/adverpactmedia/g.h.o.s.t/blob/main/FEATURE-STATUS-REGISTER.md) for evidence and status.
+
+- Browser microphone and supported shared-tab audio capture.
+- Transcript review and pasted transcript input.
+- Gemini transcription and meeting analysis.
+- Blueprint sections and follow-up draft generation.
+- Writing-style and output-language preferences.
+- Browser-local meeting history.
+- Browser speech synthesis recap.
+- Copy and Markdown export, including optional transcript.
+- Prefilled email draft links and local record deletion.
+
+Only features marked **Live and verified** in the register may be described as currently available.
 
 ## What it does not do
 
