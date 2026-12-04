@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { signIn } from "./auth";
 
 const meeting = {
   title: "Candidate handoff acceptance",
@@ -52,6 +53,7 @@ test("Copy Blueprint writes the reviewed Markdown without the transcript", async
     localStorage.setItem("ghost-voice-meetings-v1", JSON.stringify([record]));
   }, meeting);
 
+  await signIn(page);
   await page.goto("/");
   await expect(page.locator(".history-row").first()).toBeVisible();
   await page.locator(".history-row").first().click();
