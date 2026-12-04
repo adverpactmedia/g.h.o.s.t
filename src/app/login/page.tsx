@@ -1,11 +1,8 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 
 export default function LoginPage() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,12 +25,11 @@ export default function LoginPage() {
         return;
       }
 
-      const requested = searchParams.get("next") || "/";
+      const requested = new URLSearchParams(window.location.search).get("next") || "/";
       const safeNext = requested.startsWith("/") && !requested.startsWith("//")
         ? requested
         : "/";
-      router.replace(safeNext);
-      router.refresh();
+      window.location.replace(safeNext);
     } catch {
       setError("Could not reach the sign-in service. Try again.");
     } finally {
