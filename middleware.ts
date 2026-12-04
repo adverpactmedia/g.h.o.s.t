@@ -23,12 +23,13 @@ async function isValidSession(value: string, secret: string): Promise<boolean> {
       false,
       ["verify"]
     );
-    return crypto.subtle.verify(
-      "HMAC",
-      key,
-      decodeBase64Url(signature),
-      new TextEncoder().encode(expiresAt)
-    );
+    const signatureBytes = decodeBase64Url(signature);
+    const signatureBuffer = new ArrayBuffer(signatureBytes.byteLength);
+    new Uint8Array(signatureBuffer).set(signatureBytes);
+    const messageBytes = new TextEncoder().encode(expiresAt);
+    const messageBuffer = new ArrayBuffer(messageBytes.byteLength);
+    new Uint8Array(messageBuffer).set(messageBytes);
+    return crypto.subtle.verify("HMAC", key, signatureBuffer, messageBuffer);
   } catch {
     return false;
   }
