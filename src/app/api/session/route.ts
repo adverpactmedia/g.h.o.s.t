@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -18,6 +19,28 @@ function constantTimeEqual(left: string, right: string): boolean {
 }
 
 export async function POST(request: Request) {
+  const limit = checkRateLimit(request, "login", 10, 15 * 60);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many sign-in attempts. Wait before trying again." },
+      {
+        status: 429,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(limit.retryAfter),
+        },
+      }
+    );
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 4096) {
+    return NextResponse.json(
+      { error: "The sign-in request is too large." },
+      { status: 413, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const password = process.env.GHOST_ACCESS_PASSWORD;
   const secret = process.env.GHOST_SESSION_SECRET;
 
@@ -44,7 +67,7 @@ export async function POST(request: Request) {
       ? body.password
       : "";
 
-  if (!constantTimeEqual(supplied, password)) {
+  if (supplied.length > 256 || !constantTimeEqual(supplied, password)) {
     return NextResponse.json(
       { error: "The access password is incorrect." },
       { status: 401, headers: { "Cache-Control": "no-store" } }
