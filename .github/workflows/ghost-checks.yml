@@ -2,10 +2,14 @@ name: GHOST checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, work/shared-operating-context-dec02, security/client-ready-dec03-rc]
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # Ephemeral CI-only credentials, derived per workflow run.
+      GHOST_ACCESS_PASSWORD: "ci-${{ github.run_id }}-ghost-access"
+      GHOST_SESSION_SECRET: "ci-${{ github.sha }}-ghost-session-signing-key"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
