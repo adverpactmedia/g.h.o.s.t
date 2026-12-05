@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: "/ghost-icon.svg", type: "image/svg+xml" }],
     shortcut: "/ghost-icon.svg",
-    apple: "/ghost-icon.svg",
+    apple: ghostLogo.src,
   },
 
   openGraph: {
