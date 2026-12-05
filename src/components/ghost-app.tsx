@@ -633,27 +633,31 @@ export default function GhostApp() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function transferToStablocity(item: MeetingResult) {
-    const raw = window.prompt(
-      "Enter the address of your STABLOCITY deployment. The Meeting Blueprint will be downloaded for you to import.",
-      "https://your-stablocity-domain.example"
-    );
-    if (!raw?.trim()) return;
+  async function transferToStablocity(item: MeetingResult) {
+    const markdown = buildBlueprintMarkdown(item, false);
+    const filename = `${safeFilename(item.title)}.md`;
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    const file = new File([blob], filename, { type: "text/markdown" });
+    const destination = "https://stablocity-client-demo.onrender.com/ghost-import";
 
     try {
-      const destination = new URL(raw.trim());
-      if (destination.protocol !== "https:" && destination.hostname !== "localhost") {
-        throw new Error("Use your STABLOCITY HTTPS address.");
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          title: "Send Blueprint to STABLOCITY",
+          text: "Choose STABLOCITY from the share sheet. Sign in and confirm the destination workspace before importing.",
+          files: [file],
+        });
+        setNotice("Blueprint shared. In STABLOCITY, confirm the signed-in account, workspace and any record attachments before importing.");
+        return;
       }
-      destination.pathname = "/ghost-import";
-      destination.search = "";
-      destination.hash = "";
-      window.open(destination.toString(), "_blank", "noopener,noreferrer");
-      exportMeeting(item, false);
-      setNotice("Meeting Blueprint downloaded. In the STABLOCITY tab, choose the workspace and optional contact, company or deal, then confirm the import.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "The STABLOCITY address is invalid.");
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      setError("The device could not share this Blueprint. Use Download Blueprint, then import it in STABLOCITY.");
     }
+
+    exportMeeting(item, false);
+    window.open(destination, "_blank", "noopener,noreferrer");
+    setNotice("Blueprint downloaded and STABLOCITY opened. Sign in, choose the workspace and optional contact, company or deal, then confirm the import.");
   }
 
   function removeMeeting(item: MeetingResult) {
