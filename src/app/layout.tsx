@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import ghostLogo from "../../Ghogo.jpg";
+import PwaRegister from "@/components/pwa-register";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
     "Turn leadership meetings into structured records of confirmed decisions, accountable owners, deadlines and unresolved issues.",
 
   applicationName: "G.H.O.S.T.",
+  manifest: "/manifest.webmanifest",
 
   keywords: [
     "meeting intelligence",
@@ -60,7 +62,7 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><PwaRegister />{children}</body>
     </html>
   );
 }
