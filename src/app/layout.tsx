@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import ghostLogo from "../../Ghogo.jpg";
+import PwaInstall from "@/components/pwa-install";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
     "Turn leadership meetings into structured records of confirmed decisions, accountable owners, deadlines and unresolved issues.",
 
   applicationName: "G.H.O.S.T.",
+  manifest: "/manifest.webmanifest",
 
   keywords: [
     "meeting intelligence",
@@ -23,14 +25,9 @@ export const metadata: Metadata = {
   ],
 
   icons: {
-    icon: [
-      {
-        url: ghostLogo.src,
-        type: "image/jpeg",
-      },
-    ],
-    shortcut: ghostLogo.src,
-    apple: ghostLogo.src,
+    icon: [{ url: "/ghost-icon.svg", type: "image/svg+xml" }],
+    shortcut: "/ghost-icon.svg",
+    apple: "/ghost-icon.svg",
   },
 
   openGraph: {
@@ -60,7 +57,7 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>{children}<PwaInstall /></body>
     </html>
   );
 }
