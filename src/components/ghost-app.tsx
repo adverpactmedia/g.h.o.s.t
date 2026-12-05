@@ -633,10 +633,34 @@ export default function GhostApp() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function transferToStablocity(item: MeetingResult) {
+  async function transferToStablocity(item: MeetingResult) {
+    setError("");
+    setNotice("");
+    const markdown = buildBlueprintMarkdown(item, false);
+    const file = new File([markdown], `${safeFilename(item.title)}.md`, { type: "text/markdown" });
+
+    // Installed STABLOCITY PWAs advertise a Markdown share target. The OS
+    // share sheet transfers the file to that app; its service worker holds
+    // the file locally until the user signs in and confirms the workspace.
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: "G.H.O.S.T. Meeting Blueprint",
+          text: "Send this reviewed Meeting Blueprint to STABLOCITY.",
+        });
+        setNotice("Choose STABLOCITY in the share sheet. The Blueprint will wait for sign-in and your import confirmation.");
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        // Fall through to the download/import route if native sharing fails.
+      }
+    }
+
+    const saved = window.localStorage.getItem("ghost-stablocity-url") || "";
     const raw = window.prompt(
-      "Enter the address of your STABLOCITY deployment. The Meeting Blueprint will be downloaded for you to import.",
-      "https://your-stablocity-domain.example"
+      "Enter your STABLOCITY address. We will open its sign-in/import page and download the Blueprint.",
+      saved || "https://"
     );
     if (!raw?.trim()) return;
 
@@ -648,9 +672,10 @@ export default function GhostApp() {
       destination.pathname = "/ghost-import";
       destination.search = "";
       destination.hash = "";
-      window.open(destination.toString(), "_blank", "noopener,noreferrer");
+      window.localStorage.setItem("ghost-stablocity-url", destination.origin);
+      window.open(destination.toString(), "_blank");
       exportMeeting(item, false);
-      setNotice("Meeting Blueprint downloaded. In the STABLOCITY tab, choose the workspace and optional contact, company or deal, then confirm the import.");
+      setNotice("Blueprint downloaded. Sign in to STABLOCITY, select the destination workspace and any record links, then confirm the import.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "The STABLOCITY address is invalid.");
     }
@@ -1084,7 +1109,7 @@ export default function GhostApp() {
                   </button>
                   <button className="secondary-button" onClick={() => transferToStablocity(active)}>
                     <ArrowDownToLine size={15} />
-                    Transfer to STABLOCITY
+                    Send to STABLOCITY
                   </button>
                 </div>
               </div>
