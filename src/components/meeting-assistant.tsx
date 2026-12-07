@@ -58,38 +58,42 @@ export default function MeetingAssistant({ meeting }: Props) {
       };
     };
     const Speech = host.SpeechRecognition || host.webkitSpeechRecognition;
-    if (!Speech || !("processLocally" in Speech.prototype) || !Speech.available) {
-      setMessages(current => [...current, { role: "assistant", text: "Verified on-device speech recognition is unavailable in this browser. Type your question instead; no remote speech fallback was started." }]);
+    if (!Speech) {
+      setMessages(current => [...current, { role: "assistant", text: "Browser speech recognition is unavailable. Type your question instead." }]);
       return;
     }
     const language = navigator.language || "en-CA";
-    const options = { langs: [language], processLocally: true };
+    let processLocally = false;
     let permissionStream: MediaStream | null = null;
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error("Microphone permission is unavailable in this browser.");
       permissionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       permissionStream.getTracks().forEach(track => track.stop());
-      let availability = await Speech.available(options);
-      if (availability !== "available") {
-        if (availability !== "downloadable" || !Speech.install || !(await Speech.install(options))) {
-          throw new Error("The on-device language pack is unavailable. No remote speech fallback was started.");
+      if ("processLocally" in Speech.prototype && Speech.available) {
+        const options = { langs: [language], processLocally: true };
+        let availability = await Speech.available(options);
+        if (availability === "downloadable" && Speech.install) {
+          try { if (await Speech.install(options)) availability = await Speech.available(options); } catch { /* use browser-native provider below */ }
         }
-        availability = await Speech.available(options);
+        processLocally = availability === "available";
       }
-      if (availability !== "available") throw new Error("The on-device language pack is unavailable. No remote speech fallback was started.");
       const recognition = new Speech();
       recognition.lang = language;
       recognition.continuous = false;
       recognition.interimResults = false;
-      recognition.processLocally = true;
+      if (processLocally) recognition.processLocally = true;
       recognition.onresult = event => {
         const transcript = event.results[0]?.[0]?.transcript || "";
         if (transcript.trim()) void ask(transcript);
       };
-      recognition.onerror = () => setMessages(current => [...current, { role: "assistant", text: "On-device microphone input failed. You can type your question instead." }]);
+      recognition.onerror = event => setMessages(current => [...current, { role: "assistant", text: "Browser speech input failed" + (event.error ? " (" + event.error + ")" : "") + ". Type your question instead." }]);
+      setMessages(current => [...current, { role: "assistant", text: processLocally
+        ? "Speech is being recognised on this device. The recognised text is sent to G.H.O.S.T. for your question."
+        : "This browser does not support on-device recognition for this language. Its configured speech service may process microphone audio. Only the recognised text is sent to G.H.O.S.T. Gemini Live is not used." }]);
       recognition.start();
     } catch (error) {
-      setMessages(current => [...current, { role: "assistant", text: error instanceof Error ? error.message : "On-device speech recognition failed. Type your question instead." }]);
+      if (permissionStream) permissionStream.getTracks().forEach(track => track.stop());
+      setMessages(current => [...current, { role: "assistant", text: error instanceof Error ? error.message : "Browser speech recognition failed. Type your question instead." }]);
     }
   }
 
