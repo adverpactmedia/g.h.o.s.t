@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { signIn } from "./auth";
 
-test("G.H.O.S.T. opens publicly and exposes installable PWA assets", async ({ page }) => {
+test("keeps installable PWA assets public while protecting the app", async ({ page }) => {
   await page.goto("/");
-  await expect(page).not.toHaveURL(/\/login/);
-  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
+  await expect(page).toHaveURL(/\/login(?:\?|$)/);
 
   const manifestResponse = await page.request.get("/manifest.webmanifest");
   expect(manifestResponse.ok()).toBeTruthy();
@@ -33,13 +33,35 @@ test("G.H.O.S.T. opens publicly and exposes installable PWA assets", async ({ pa
   expect(workerText).toContain("/ghost-icon-512.png");
 });
 
-test("public API is not blocked by a shared-password gate", async ({ page }) => {
-  await page.goto("/");
-  const response = await page.request.post("/api/analyze", {
-    data: { transcript: "CI request without configured Gemini credentials." },
+test("rejects unauthenticated requests to every AI API", async ({ page }) => {
+  const analyze = await page.request.post("/api/analyze", {
+    data: { transcript: "Synthetic unauthenticated test." },
   });
-  // No provider credentials in CI: 503 is expected. 401 means the old gate remains.
+  expect(analyze.status()).toBe(401);
+
+  const poll = await page.request.get("/api/analyze?id=interaction_123");
+  expect(poll.status()).toBe(401);
+
+  const transcribe = await page.request.post("/api/transcribe");
+  expect(transcribe.status()).toBe(401);
+
+  const assistant = await page.request.post("/api/assistant", {
+    data: { message: "Test", meeting: { title: "Synthetic" } },
+  });
+  expect(assistant.status()).toBe(401);
+});
+
+test("a valid shared-password session can open the app and reach its protected API", async ({ page }) => {
+  await signIn(page);
+  await expect(page).toHaveURL("http://127.0.0.1:3000/");
+
+  const response = await page.request.post("/api/analyze", {
+    data: { transcript: "Synthetic authenticated CI test." },
+  });
+
+  // CI intentionally has no Gemini key. Reaching the handler proves the
+  // session passed middleware; the expected provider configuration response is 503.
   expect(response.status()).toBe(503);
   const body = await response.json();
-  expect(body.error).not.toMatch(/access required|sign in/i);
+  expect(body.error).toMatch(/GEMINI_API_KEY|not configured/i);
 });
