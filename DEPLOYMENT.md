@@ -36,7 +36,7 @@ Never commit `.env.local`. Never expose the API key through a `NEXT_PUBLIC_` var
 
 | Variable | Required | Purpose |
 |---|---:|---|
-| `GEMINI_API_KEY` | Yes | Server-side key used for audio transcription and meeting analysis. |
+| `GEMINI_API_KEY` | Yes | Server-side key used for audio transcription and meeting analysis. |\n| `GHOST_ACCESS_PASSWORD` | Yes | Shared beta access password; minimum 16 characters. |\n| `GHOST_SESSION_SECRET` | Yes | Independent session-signing secret; minimum 32 bytes. |
 
 The current application does not use the old OpenAI environment variables.
 
