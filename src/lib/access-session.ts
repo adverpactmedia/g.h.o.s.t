@@ -53,11 +53,17 @@ export async function isValidAccessSession(
       ["verify"]
     );
 
+    const signatureBuffer = new Uint8Array(signature.byteLength);
+    signatureBuffer.set(signature);
+    const message = new TextEncoder().encode(rawExpiresAt);
+    const messageBuffer = new Uint8Array(message.byteLength);
+    messageBuffer.set(message);
+
     return await crypto.subtle.verify(
       "HMAC",
       key,
-      signature,
-      new TextEncoder().encode(rawExpiresAt)
+      signatureBuffer.buffer,
+      messageBuffer.buffer
     );
   } catch {
     return false;
