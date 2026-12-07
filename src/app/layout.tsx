@@ -26,13 +26,19 @@ export const metadata: Metadata = {
 
   icons: {
     icon: [
-      {
-        url: ghostLogo.src,
-        type: "image/jpeg",
-      },
+      { url: "/ghost-icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/ghost-icon.svg", type: "image/svg+xml" },
     ],
-    shortcut: ghostLogo.src,
-    apple: ghostLogo.src,
+    shortcut: "/ghost-icon-192.png",
+    apple: [
+      { url: "/ghost-icon-180.png", type: "image/png", sizes: "180x180" },
+    ],
+  },
+
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "G.H.O.S.T.",
   },
 
   openGraph: {
