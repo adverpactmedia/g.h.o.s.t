@@ -9,7 +9,8 @@ type SpeechRecognitionLike = {
   continuous: boolean;
   interimResults: boolean;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  processLocally?: boolean;
   start(): void;
 };
 
@@ -43,27 +44,56 @@ export default function MeetingAssistant({ meeting }: Props) {
     }
   }
 
-  function listen() {
+  async function listen() {
     const host = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionLike;
-      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+      SpeechRecognition?: (new () => SpeechRecognitionLike) & {
+        available?: (options: { langs: string[]; processLocally: boolean }) => Promise<string>;
+        install?: (options: { langs: string[]; processLocally: boolean }) => Promise<boolean>;
+        prototype: object;
+      };
+      webkitSpeechRecognition?: (new () => SpeechRecognitionLike) & {
+        available?: (options: { langs: string[]; processLocally: boolean }) => Promise<string>;
+        install?: (options: { langs: string[]; processLocally: boolean }) => Promise<boolean>;
+        prototype: object;
+      };
     };
     const Speech = host.SpeechRecognition || host.webkitSpeechRecognition;
     if (!Speech) {
-      setMessages(current => [...current, { role: "assistant", text: "Voice input is not supported by this browser. Type your question instead." }]);
+      setMessages(current => [...current, { role: "assistant", text: "Browser speech recognition is unavailable. Type your question instead." }]);
       return;
     }
-    const recognition = new Speech();
-    recognition.lang = "en-CA";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.onresult = event => {
-      const transcript = event.results[0]?.[0]?.transcript || "";
-      if (transcript.trim()) void ask(transcript);
-    };
-    recognition.onerror = () => setMessages(current => [...current, { role: "assistant", text: "Microphone input failed. You can type your question instead." }]);
-    try { recognition.start(); } catch {
-      setMessages(current => [...current, { role: "assistant", text: "The microphone is busy. Try again or type your question." }]);
+    const language = navigator.language || "en-CA";
+    let processLocally = false;
+    let permissionStream: MediaStream | null = null;
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("Microphone permission is unavailable in this browser.");
+      permissionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      permissionStream.getTracks().forEach(track => track.stop());
+      if ("processLocally" in Speech.prototype && Speech.available) {
+        const options = { langs: [language], processLocally: true };
+        let availability = await Speech.available(options);
+        if (availability === "downloadable" && Speech.install) {
+          try { if (await Speech.install(options)) availability = await Speech.available(options); } catch { /* use browser-native provider below */ }
+        }
+        processLocally = availability === "available";
+      }
+      const recognition = new Speech();
+      recognition.lang = language;
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      if (processLocally) recognition.processLocally = true;
+      recognition.onresult = event => {
+        const transcript = event.results[0]?.[0]?.transcript || "";
+        if (transcript.trim()) void ask(transcript);
+      };
+      recognition.onerror = event => setMessages(current => [...current, { role: "assistant", text: "Browser speech input failed" + (event.error ? " (" + event.error + ")" : "") + ". Type your question instead." }]);
+      setMessages(current => [...current, { role: "assistant", text: processLocally
+        ? "Speech is being recognised on this device. The recognised text is sent to G.H.O.S.T. for your question."
+        : "This browser does not support on-device recognition for this language. Its configured speech service may process microphone audio. Only the recognised text is sent to G.H.O.S.T. Gemini Live is not used." }]);
+      recognition.start();
+    } catch (error) {
+      if (permissionStream) permissionStream.getTracks().forEach(track => track.stop());
+      setMessages(current => [...current, { role: "assistant", text: error instanceof Error ? error.message : "Browser speech recognition failed. Type your question instead." }]);
     }
   }
 
