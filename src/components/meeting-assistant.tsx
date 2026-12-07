@@ -9,7 +9,8 @@ type SpeechRecognitionLike = {
   continuous: boolean;
   interimResults: boolean;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  processLocally?: boolean;
   start(): void;
 };
 
@@ -43,27 +44,48 @@ export default function MeetingAssistant({ meeting }: Props) {
     }
   }
 
-  function listen() {
+  async function listen() {
     const host = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionLike;
-      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+      SpeechRecognition?: (new () => SpeechRecognitionLike) & {
+        available?: (options: { langs: string[]; processLocally: boolean }) => Promise<string>;
+        install?: (options: { langs: string[]; processLocally: boolean }) => Promise<boolean>;
+        prototype: object;
+      };
+      webkitSpeechRecognition?: (new () => SpeechRecognitionLike) & {
+        available?: (options: { langs: string[]; processLocally: boolean }) => Promise<string>;
+        install?: (options: { langs: string[]; processLocally: boolean }) => Promise<boolean>;
+        prototype: object;
+      };
     };
     const Speech = host.SpeechRecognition || host.webkitSpeechRecognition;
-    if (!Speech) {
-      setMessages(current => [...current, { role: "assistant", text: "Voice input is not supported by this browser. Type your question instead." }]);
+    if (!Speech || !("processLocally" in Speech.prototype) || !Speech.available) {
+      setMessages(current => [...current, { role: "assistant", text: "Verified on-device speech recognition is unavailable in this browser. Type your question instead; no remote speech fallback was started." }]);
       return;
     }
-    const recognition = new Speech();
-    recognition.lang = "en-CA";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.onresult = event => {
-      const transcript = event.results[0]?.[0]?.transcript || "";
-      if (transcript.trim()) void ask(transcript);
-    };
-    recognition.onerror = () => setMessages(current => [...current, { role: "assistant", text: "Microphone input failed. You can type your question instead." }]);
-    try { recognition.start(); } catch {
-      setMessages(current => [...current, { role: "assistant", text: "The microphone is busy. Try again or type your question." }]);
+    const language = navigator.language || "en-CA";
+    const options = { langs: [language], processLocally: true };
+    try {
+      let availability = await Speech.available(options);
+      if (availability !== "available") {
+        if (availability !== "downloadable" || !Speech.install || !(await Speech.install(options))) {
+          throw new Error("The on-device language pack is unavailable. No remote speech fallback was started.");
+        }
+        availability = await Speech.available(options);
+      }
+      if (availability !== "available") throw new Error("The on-device language pack is unavailable. No remote speech fallback was started.");
+      const recognition = new Speech();
+      recognition.lang = language;
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.processLocally = true;
+      recognition.onresult = event => {
+        const transcript = event.results[0]?.[0]?.transcript || "";
+        if (transcript.trim()) void ask(transcript);
+      };
+      recognition.onerror = () => setMessages(current => [...current, { role: "assistant", text: "On-device microphone input failed. You can type your question instead." }]);
+      recognition.start();
+    } catch (error) {
+      setMessages(current => [...current, { role: "assistant", text: error instanceof Error ? error.message : "On-device speech recognition failed. Type your question instead." }]);
     }
   }
 
