@@ -38,7 +38,7 @@ G.H.O.S.T. is the meeting-intelligence companion in the wider STABLOCITY operati
 | STABLOCITY Markdown handoff sender | Built but untested | README describes a user-initiated transfer flow; sender-to-authenticated-receiver acceptance is not complete. |
 | STABLOCITY CRM/RM authenticated import, workspace authorization and persistence | Built but untested | README says receiver code is deployed and smoke-checked, but full authenticated customer acceptance is pending. The handoff checklist remains unchecked. |
 | Per-deal / per-contract ACL at STABLOCITY receiver | Unknown | README explicitly says current access is workspace-level, not per-contract/deal ACL. Do not claim deal-level authorization. |
-| User accounts, authentication and team workspaces in G.H.O.S.T. | Planned | PRODUCT_SPEC and DEPLOYMENT state no user accounts or team workspaces; API routes currently do not require user authentication. |
+| Shared-password beta access gate for application and AI APIs | Built but untested | Middleware verifies the signed 12-hour session on application pages and AI APIs. CI covers valid, invalid, expired and unauthenticated requests; deployed production acceptance remains required. This is not per-user identity or tenancy. |\n| User accounts, individual authentication and team workspaces in G.H.O.S.T. | Planned | The shared beta password is not an individual account system, workspace model or per-user authorization. |
 | Cloud-synced meeting history | Planned | PRODUCT_SPEC and README state browser-local history only; no hosted archive or cross-device sync. |
 | Direct email sending | Planned | README explicitly says G.H.O.S.T. does not send email; mailto opens a prefilled draft in the user's email application. |
 | Calendar events and reminders | Planned | README explicitly lists these as unavailable. |
@@ -55,7 +55,7 @@ G.H.O.S.T. is the meeting-intelligence companion in the wider STABLOCITY operati
 
 ## Security, privacy and operating limitations
 
-- `DEPLOYMENT.md` says API routes do not currently require user authentication, current rate limiting is process-local and is not a reliable distributed abuse-control system, and an unprotected deployment may permit public API usage. Keep deployment access protected until a real access-control layer and reliable usage limits exist.
+- Application pages and AI API routes require a valid shared-password session. This is not individual user identity or tenancy. Rate limiting remains process-local and is not a reliable distributed abuse-control system; keep the beta restricted to intended testers.
 - Audio and transcript content are sent to Google Gemini. The app is not zero-provider-processing. Stored background analysis interactions and attempted cleanup are subject to provider retention behavior described in README/DEPLOYMENT.
 - Browser-local history is not an encrypted cloud archive. Clearing browser storage can remove saved meetings.
 - AI-generated decisions, owners, deadlines and follow-ups can be incomplete or incorrect; human review is mandatory.
