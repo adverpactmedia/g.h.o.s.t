@@ -64,7 +64,11 @@ export default function MeetingAssistant({ meeting }: Props) {
     }
     const language = navigator.language || "en-CA";
     const options = { langs: [language], processLocally: true };
+    let permissionStream: MediaStream | null = null;
     try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("Microphone permission is unavailable in this browser.");
+      permissionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      permissionStream.getTracks().forEach(track => track.stop());
       let availability = await Speech.available(options);
       if (availability !== "available") {
         if (availability !== "downloadable" || !Speech.install || !(await Speech.install(options))) {
