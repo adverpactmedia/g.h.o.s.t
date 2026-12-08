@@ -27,9 +27,9 @@ There is no `GHOST_ACCESS_PASSWORD` requirement in the public release. Keep prov
 
 ## Data and provider boundaries
 
-Meeting history remains in the user's browser local storage. Audio and transcripts are sent to Google's Gemini API when the user requests transcription or analysis. G.H.O.S.T. does not currently use Supabase Auth or a Supabase meeting-history database in this release.
+Meeting history remains in the user's browser local storage. Audio and transcripts are sent to Google's Gemini API when the user requests transcription or analysis. On projects without an active Cloud Billing account, Google may use submitted content and responses to improve products and human reviewers may inspect them; do not submit sensitive, confidential or personal information through unpaid/free-tier use. An active Cloud Billing account makes Gemini API access a Paid Service for data-use terms even when using free quota, but usage above free allowances may incur charges. G.H.O.S.T. does not currently use Supabase Auth or a Supabase meeting-history database in this release.
 
-The current STABLOCITY handoff is user-directed and requires authentication at the receiving STABLOCITY application. Automatic Google Meet transcript delivery into G.H.O.S.T./STABLOCITY is not verified as an end-to-end production capability until the RM worker, signed destination, receiver, replay protection and full round trip pass real provider tests.
+The current STABLOCITY handoff is user-directed and requires authentication at the receiving STABLOCITY application. The RM worker and signed G.H.O.S.T. receiver are implemented, and HMAC acceptance/rejection is verified. A real Google OAuth account, Meet Events/Pub/Sub configuration and complete Meet-to-RM Blueprint round trip remain unverified. The receiver's duplicate-request cache is process-local, not a durable cross-instance idempotency store.
 
 ## Acceptance checks
 
