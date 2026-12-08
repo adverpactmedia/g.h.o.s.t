@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 test("G.H.O.S.T. opens publicly and serves installable PWA assets", async ({ page }) => {
@@ -5,6 +6,9 @@ test("G.H.O.S.T. opens publicly and serves installable PWA assets", async ({ pag
   await expect(page).not.toHaveURL(/\/login(?:\?|$)/);
   await expect(page.getByText("Private access")).toHaveCount(0);
   await expect(page.getByText("Access password")).toHaveCount(0);
+
+  await page.goto("/login");
+  await expect(page).toHaveURL("http://127.0.0.1:3000/");
 
   const manifestResponse = await page.request.get("/manifest.webmanifest");
   expect(manifestResponse.ok()).toBeTruthy();
@@ -42,7 +46,6 @@ test("public AI endpoints reach provider and validation controls, not a shared-p
   expect((await analyze.json()).error).toMatch(/GEMINI_API_KEY|not configured/i);
 
   // Polling remains protected by a short-lived interaction-bound token.
-  // Public app access must not expose another visitor's stored interaction.
   const poll = await page.request.get("/api/analyze?id=interaction_123");
   expect(poll.status()).toBe(401);
 
@@ -53,4 +56,48 @@ test("public AI endpoints reach provider and validation controls, not a shared-p
     data: { message: "Test", meeting: { title: "Synthetic" } },
   });
   expect(assistant.status()).toBe(503);
+});
+
+test("internal Meet ingestion requires a fresh HMAC from STABLOCITY", async ({ page }) => {
+  const secret = process.env.GHOST_WEBHOOK_SECRET;
+  expect(secret).toBeTruthy();
+  const eventId = "meet-event-ci-0001";
+  const rawBody = JSON.stringify({
+    title: "Synthetic Google Meet",
+    transcript: "Participant A: We agreed to review the proposal by Friday. Participant B: I will own the follow-up and send the revised document.",
+    style: "direct",
+    outputLanguage: "English",
+  });
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const sign = (ts: string) => createHmac("sha256", secret!)
+    .update(ts + "." + eventId + "." + rawBody, "utf8")
+    .digest("base64url");
+  const headers = (ts: string, signature: string) => ({
+    "Content-Type": "application/json",
+    "x-stablocity-timestamp": ts,
+    "x-stablocity-event-id": eventId,
+    "x-stablocity-signature": signature,
+  });
+
+  const valid = await page.request.post("/api/internal/meetings/analyze", {
+    data: rawBody,
+    headers: headers(timestamp, sign(timestamp)),
+  });
+  // CI deliberately has no Gemini API key; 503 proves the signed request
+  // passed authentication and reached the provider-configuration check.
+  expect(valid.status()).toBe(503);
+  expect((await valid.json()).error).toMatch(/Gemini|configured/i);
+
+  const invalid = await page.request.post("/api/internal/meetings/analyze", {
+    data: rawBody,
+    headers: headers(timestamp, "A".repeat(43)),
+  });
+  expect(invalid.status()).toBe(401);
+
+  const staleTimestamp = String(Number(timestamp) - 600);
+  const stale = await page.request.post("/api/internal/meetings/analyze", {
+    data: rawBody,
+    headers: headers(staleTimestamp, sign(staleTimestamp)),
+  });
+  expect(stale.status()).toBe(401);
 });
