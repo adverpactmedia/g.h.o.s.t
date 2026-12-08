@@ -590,7 +590,8 @@ export default function GhostApp() {
     }
 
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    const spokenText = text.replace(/\bSTABLOCITY\b/gi, "Stab-loss-city");
+    const utterance = new SpeechSynthesisUtterance(spokenText);
     const speechLocale = speechLocaleForLanguage(language);
 
     if (speechLocale) {
