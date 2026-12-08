@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./auth";
 
-test("keeps installable PWA assets public while protecting the app", async ({ page }) => {
+test("G.H.O.S.T. opens publicly and serves installable PWA assets", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/login(?:\?|$)/);
+  await expect(page).not.toHaveURL(/\/login(?:\?|$)/);
+  await expect(page.getByText("Private access")).toHaveCount(0);
+  await expect(page.getByText("Access password")).toHaveCount(0);
 
   const manifestResponse = await page.request.get("/manifest.webmanifest");
   expect(manifestResponse.ok()).toBeTruthy();
@@ -33,35 +34,23 @@ test("keeps installable PWA assets public while protecting the app", async ({ pa
   expect(workerText).toContain("/ghost-icon-512.png");
 });
 
-test("rejects unauthenticated requests to every AI API", async ({ page }) => {
+test("public AI endpoints reach their own provider and validation controls, not a login gate", async ({ page }) => {
   const analyze = await page.request.post("/api/analyze", {
-    data: { transcript: "Synthetic unauthenticated test." },
+    data: { transcript: "Synthetic public CI request." },
   });
-  expect(analyze.status()).toBe(401);
+  expect(analyze.status()).toBe(503);
+  expect((await analyze.json()).error).toMatch(/GEMINI_API_KEY|not configured/i);
 
+  // Polling still requires a per-interaction signed token. Public app access
+  // must not make another visitor's stored Gemini interaction readable.
   const poll = await page.request.get("/api/analyze?id=interaction_123");
   expect(poll.status()).toBe(401);
 
   const transcribe = await page.request.post("/api/transcribe");
-  expect(transcribe.status()).toBe(401);
+  expect(transcribe.status()).toBe(503);
 
   const assistant = await page.request.post("/api/assistant", {
     data: { message: "Test", meeting: { title: "Synthetic" } },
   });
-  expect(assistant.status()).toBe(401);
-});
-
-test("a valid shared-password session can open the app and reach its protected API", async ({ page }) => {
-  await signIn(page);
-  await expect(page).toHaveURL("http://127.0.0.1:3000/");
-
-  const response = await page.request.post("/api/analyze", {
-    data: { transcript: "Synthetic authenticated CI test." },
-  });
-
-  // CI intentionally has no Gemini key. Reaching the handler proves the
-  // session passed middleware; the expected provider configuration response is 503.
-  expect(response.status()).toBe(503);
-  const body = await response.json();
-  expect(body.error).toMatch(/GEMINI_API_KEY|not configured/i);
+  expect(assistant.status()).toBe(503);
 });
