@@ -34,15 +34,15 @@ test("G.H.O.S.T. opens publicly and serves installable PWA assets", async ({ pag
   expect(workerText).toContain("/ghost-icon-512.png");
 });
 
-test("public AI endpoints reach their own provider and validation controls, not a login gate", async ({ page }) => {
+test("public AI endpoints reach provider and validation controls, not a shared-password gate", async ({ page }) => {
   const analyze = await page.request.post("/api/analyze", {
     data: { transcript: "Synthetic public CI request." },
   });
   expect(analyze.status()).toBe(503);
   expect((await analyze.json()).error).toMatch(/GEMINI_API_KEY|not configured/i);
 
-  // Polling still requires a per-interaction signed token. Public app access
-  // must not make another visitor's stored Gemini interaction readable.
+  // Polling remains protected by a short-lived interaction-bound token.
+  // Public app access must not expose another visitor's stored interaction.
   const poll = await page.request.get("/api/analyze?id=interaction_123");
   expect(poll.status()).toBe(401);
 
