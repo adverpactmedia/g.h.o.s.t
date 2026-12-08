@@ -1,42 +1,42 @@
-# G.H.O.S.T. access and deployment security
+# G.H.O.S.T. public access and deployment security
 
-## Current access model
+## Public access model
 
-The current beta uses one shared access password configured as the server-only Vercel variable `GHOST_ACCESS_PASSWORD`. Successful sign-in creates a 12-hour, HttpOnly, Secure-in-production session cookie signed with `GHOST_SESSION_SECRET`.
+G.H.O.S.T. is a free public companion. Anyone may open the hosted application and use its supported meeting workflows without a shared password, front-door account or STABLOCITY licence.
 
-The shared-password gate is enforced by Next.js middleware for application pages and every API route other than the sign-in/sign-out endpoint. Public PWA manifest, service-worker and icon assets remain accessible without a session.
+G.H.O.S.T. is independently usable. STABLOCITY is optional. A user who chooses to transfer a Blueprint to STABLOCITY must authenticate to their own STABLOCITY deployment and the receiving application must independently authorize the selected workspace and any linked contact, company or deal. A G.H.O.S.T. visitor must never gain access to another person's STABLOCITY account or workspace.
 
-This is a restricted beta access gate, not individual user accounts, organization identity, team workspaces, per-user permissions or billing enforcement. Do not use it as a substitute for customer-specific identity and access management.
+The public G.H.O.S.T. application does not provide multi-user cloud accounts or shared cloud meeting history. Meeting history remains in browser-local storage. Do not describe local browser history as a cloud archive.
 
 ## Required production variables
 
 - `GEMINI_API_KEY`: server-side Gemini API access for transcription and analysis.
-- `GHOST_ACCESS_PASSWORD`: unique beta access password, at least 16 characters.
-- `GHOST_SESSION_SECRET`: independent random signing secret, at least 32 bytes.
+- `GHOST_SESSION_SECRET`: independent random signing secret, at least 32 bytes, used for short-lived interaction-poll tokens and any signed internal integration messages.
 
-Keep all three server-side. Never prefix them with `NEXT_PUBLIC_`, commit them to Git, or reuse a Google account password.
+There is no `GHOST_ACCESS_PASSWORD` requirement in the public release. Keep provider keys and signing secrets server-side. Never prefix them with `NEXT_PUBLIC_` or commit them to Git.
 
-## API and cache controls
+## API and abuse controls
 
-- The application and AI APIs reject requests without a valid signed session.
-- Analysis polling additionally requires its short-lived interaction-bound bearer token.
-- API responses and authenticated pages are marked no-store.
-- The service worker caches only public icons; it does not cache authenticated app navigations.
-- The current rate limiter is process-local. It is not a distributed quota or a reliable multi-instance abuse-control system.
-
-Keep the beta restricted to intended testers until per-user identity and reliable distributed usage controls are implemented. Do not treat a shared password as customer-grade multi-tenant authentication.
+- The application page and user-initiated AI APIs are publicly reachable; no shared-password middleware gate is applied.
+- The Vercel firewall applies a 10 POST/minute/IP limit to `/api/analyze`, `/api/transcribe` and `/api/assistant`.
+- Individual handlers apply additional endpoint-specific request limits, payload validation, file-size limits and provider configuration checks.
+- Analysis polling still requires a short-lived signed token bound to the exact Gemini interaction ID. Public access does not expose another visitor's stored interaction.
+- API responses are no-store. The service worker caches only public shell assets and does not cache meeting content or API responses.
+- The application does not provide a shared server-side meeting archive in this release.
+- The handler-level limiter is process-local; the Vercel edge firewall is the distributed per-IP control. Do not claim a global per-user quota or customer-grade identity management.
 
 ## Data and provider boundaries
 
-Meeting history remains in the user's browser local storage. Audio and transcripts are sent to Google's Gemini API when the user requests transcription or analysis. G.H.O.S.T. does not currently use Supabase Auth or a Supabase meeting-history database in this release. The paused Supabase project and stale Supabase environment variables are not part of the current application runtime.
+Meeting history remains in the user's browser local storage. Audio and transcripts are sent to Google's Gemini API when the user requests transcription or analysis. G.H.O.S.T. does not currently use Supabase Auth or a Supabase meeting-history database in this release.
 
-The current STABLOCITY handoff is user-directed Markdown/CSV transfer into the authenticated STABLOCITY import page. Automatic Google Meet transcript delivery into G.H.O.S.T. is not verified as an end-to-end production capability and must not be promised until its receiver, event store, matching secrets and full round trip are implemented and tested.
+The current STABLOCITY handoff is user-directed and requires authentication at the receiving STABLOCITY application. Automatic Google Meet transcript delivery into G.H.O.S.T./STABLOCITY is not verified as an end-to-end production capability until the RM worker, signed destination, receiver, replay protection and full round trip pass real provider tests.
 
 ## Acceptance checks
 
-- Unauthenticated page navigation redirects to `/login`.
-- Unauthenticated requests to `/api/analyze`, `/api/transcribe` and `/api/assistant` return HTTP 401.
-- Invalid, altered, expired and excessive-lifetime session cookies are rejected.
-- Valid sign-in permits the application and protected API handlers.
+- Unauthenticated navigation to `/` loads the application and does not redirect to `/login`.
+- Public AI POST endpoints do not return the shared-password 401. They may return 503 when Gemini configuration is absent, 429 when rate-limited, or validation/provider errors.
+- Analysis polling without the correct short-lived interaction token is rejected.
+- The Vercel edge firewall rate limit is active on all three public AI POST endpoints.
+- STABLOCITY import remains independently authenticated and workspace-authorized.
 - Public PWA icons and manifest remain available.
-- Authenticated pages and AI API responses are not cached by the service worker or HTTP cache.
+- Meeting content and API responses are not cached by the service worker or HTTP cache.

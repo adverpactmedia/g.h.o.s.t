@@ -6,6 +6,12 @@
 
 G.H.O.S.T. turns a recorded conversation or pasted transcript into a structured leadership Meeting Blueprint: confirmed decisions, accountable owners, deadlines, corrections and unresolved issues.
 
+## Free public access
+
+G.H.O.S.T. is free to use and publicly accessible. Anyone can open the hosted application and use it independently; no shared password, front-door sign-in or STABLOCITY licence is required. STABLOCITY is optional, not a prerequisite.
+
+When a user chooses **Transfer to STABLOCITY**, the user's own STABLOCITY deployment handles sign-in and independently authorizes the selected workspace and any linked records. G.H.O.S.T. does not receive access to that account or workspace. Meeting history remains local to the browser unless the user explicitly sends content to Gemini for processing.
+
 ## What G.H.O.S.T. produces
 
 The implemented Blueprint format is designed to include the following sections. Their accuracy and completeness depend on the source transcript and model output; review every result. See [FEATURE-STATUS-REGISTER.md](https://github.com/adverpactmedia/g.h.o.s.t/blob/main/FEATURE-STATUS-REGISTER.md) for current verification status.
@@ -106,11 +112,13 @@ cp .env.example .env.local
 
 G.H.O.S.T. is the meeting-intelligence companion. Its role is to turn supported conversations into reviewable decisions and commitments that can flow into STABLOCITY for approved follow-through. See [STABLOCITY-OPERATING-PLATFORM-STRATEGY.md](STABLOCITY-OPERATING-PLATFORM-STRATEGY.md). The authenticated handoff and managed task lifecycle remain separate acceptance gates.
 
-## STABLOCITY complimentary companion
+## STABLOCITY relationship
 
-G.H.O.S.T. is also made available at no separate charge to STABLOCITY licence holders and users. It remains an optional, separately operated service. It is not installed in STABLOCITY and is never included in the STABLOCITY source-code ZIP or customer handover archive. STABLOCITY users receive access to the hosted G.H.O.S.T. application, not its source code, hosting rights or ownership.
+G.H.O.S.T. is a separate, free public service. It works without STABLOCITY and is not installed in STABLOCITY or included in the STABLOCITY source-code ZIP or customer handover archive.
 
-The complimentary companion relationship does not create an uptime, support, retention or service-level guarantee. Reasonable-use controls may be applied. G.H.O.S.T. remains a separate product and development project.
+STABLOCITY users may optionally transfer a reviewed Blueprint to their own STABLOCITY deployment. The receiving deployment authenticates the user and checks workspace permissions. The user can also use G.H.O.S.T. without ever connecting STABLOCITY.
+
+Free public access does not create an uptime, support, retention or service-level guarantee. Reasonable-use controls may be applied.
 
 ## STABLOCITY handoff status
 
@@ -120,7 +128,7 @@ The user-directed Markdown handoff is implemented in the G.H.O.S.T. sender and b
 
 ## External integrations status
 
-Automatic attendance in Zoom, Google Meet or Microsoft Teams, email sending, calendar event creation, task completion tracking and cloud-synced meeting history are not current capabilities. Each requires its own provider registration, OAuth scopes, secure credential storage, callbacks, user consent, data model, error handling and end-to-end verification. Do not advertise these capabilities as available until released and tested.
+G.H.O.S.T. does not automatically join Zoom, Google Meet or Microsoft Teams meetings. The source now includes a signed server-to-server receiver for Google Meet transcript submissions from an authorized STABLOCITY RM Google Workspace connection. RM's Meet worker and the G.H.O.S.T. receiver are implemented, but the complete flow remains **built but untested** until production Google OAuth, Meet Events/Pub/Sub configuration, the shared signing secret and a real Meet-to-RM Blueprint round trip pass. This integration does not require G.H.O.S.T. to have a public user account and does not give G.H.O.S.T. access to a STABLOCITY workspace. Email sending, calendar event creation, task completion tracking and cloud-synced G.H.O.S.T. history are not current G.H.O.S.T. capabilities.
 
 
 ## STABLOCITY transfer implementation

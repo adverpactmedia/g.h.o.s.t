@@ -315,19 +315,21 @@ The following are future integrations, not current features:
 
 Each provider integration requires production OAuth applications and credentials supplied by the product owner, approved scopes, consent and revocation flows, encrypted token storage, webhook signature validation, replay protection, rate limiting, audit trails and provider-specific tests. Platform app approval and meeting-bot policies may limit what can be implemented. No credentials or provider approvals are assumed to exist.
 
-## Security release gate
+## Public access and security boundaries
 
-Do not describe the public G.H.O.S.T. deployment as hardened or ready for unrestricted confidential use until:
-- User identity and authenticated sessions are implemented.
-- API routes enforce authentication and authorization.
-- Rate limiting works across serverless instances.
-- Request size and duration limits are enforced.
-- Gemini API keys remain server-side and provider data retention is disclosed.
-- Stored meeting data is protected with access controls and deletion/export controls.
-- OAuth tokens, if introduced, are encrypted at rest and never returned to clients.
-- Security headers, CSRF protections where applicable, origin checks and safe error handling are verified.
+G.H.O.S.T. is intentionally free and publicly accessible. It does not require a shared password, front-door account or STABLOCITY licence. This is not a multi-tenant cloud archive: meeting history remains in the user's browser. Public availability must not be confused with permission to access another user's data.
+
+The public AI endpoints require abuse controls, payload validation, size/duration limits and no-store responses. Analysis polling requires a short-lived signed token bound to the exact Gemini interaction. The STABLOCITY RM server-to-server Meet receiver requires a fresh HMAC signature over the timestamp, event ID and exact request body. A STABLOCITY handoff is independently authenticated and authorized by the receiving STABLOCITY deployment.
+
+Do not describe the public G.H.O.S.T. service as hardened for unrestricted confidential or regulated information until:
+- Public AI abuse controls and rate limits are verified under concurrent serverless instances.
+- The signed internal Meet bridge is tested for timestamp expiry, replay attempts, workspace isolation and failure recovery.
+- Gemini API keys and signing secrets remain server-side and provider data retention is disclosed.
+- Request size and duration limits, security headers, safe errors and no-store behavior are verified.
+- OAuth tokens used by STABLOCITY are encrypted at rest and never returned to browser clients.
+- The STABLOCITY receiver authenticates the user and validates destination workspace and record permissions.
 - Automated unit, integration and end-to-end tests pass.
-- Production configuration and backup/restore behavior are verified.
+- Production Google OAuth, Pub/Sub and a real Meet-to-RM Blueprint round trip are verified.
 
 
 ## Implemented source milestone: STABLOCITY transfer

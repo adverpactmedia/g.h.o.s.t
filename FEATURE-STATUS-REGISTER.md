@@ -44,6 +44,7 @@ G.H.O.S.T. is the meeting-intelligence companion in the wider STABLOCITY operati
 | Calendar events and reminders | Planned | README explicitly lists these as unavailable. |
 | Task completion tracking | Planned | README explicitly says action items are not tracked after Blueprint generation. |
 | Automatic joining of Zoom, Google Meet or Teams | Planned | README/PRODUCT_SPEC state there are no autonomous meeting bots or native meeting-platform integrations. |
+| Authorized Google Meet transcript bridge through STABLOCITY RM | Built but untested | RM contains the Meet Events/Pub/Sub worker and transcript retrieval path; G.H.O.S.T. contains the HMAC-signed internal analysis receiver. Production Google OAuth, Meet Events/Pub/Sub credentials, shared `GHOST_WEBHOOK_SECRET`, and a real Meet-to-RM Blueprint round trip remain unverified. This is transcript ingestion, not an autonomous meeting bot. |
 | Phone-call interception / capture from every application | Planned | Explicitly excluded in README. |
 | PDF/DOCX export and video/standalone audio-file uploads | Planned | README/PRODUCT_SPEC list these as unsupported. |
 | Billing, subscription enforcement and user quotas | Planned | PRODUCT_SPEC/DEPLOYMENT state these are not implemented. |
