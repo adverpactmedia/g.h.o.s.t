@@ -833,13 +833,7 @@ export default function GhostApp() {
           <div className="capture-note">
             <ShieldCheck size={15} />
             <span>
-              Audio and transcripts are sent to Google&apos;s Gemini API. Free-tier API
-              content may be used to improve Google products; paid-tier API content
-              is not. G.H.O.S.T. deletes uploaded audio after processing and attempts
-              to delete completed analysis records. Provider retention may still
-              apply if cleanup fails or a session is abandoned. Review the
-              <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Gemini API data terms</a>
-              before submitting confidential material.
+              Audio and transcripts are sent to Google&apos;s Gemini API. Without an active Cloud Billing account, Google may use submitted content and responses to improve products, and human reviewers may inspect them. Do not submit sensitive, confidential or personal information through unpaid/free-tier use. An active Cloud Billing account puts Gemini API use under Paid Services data terms even when using free quota; prompts and responses are not used to improve products, but usage beyond free allowances may incur charges. G.H.O.S.T. attempts to delete uploaded audio and completed analysis interactions; provider retention may still apply if cleanup fails or a session is abandoned. Review the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Gemini API terms</a>.
             </span>
           </div>
 
@@ -1151,14 +1145,7 @@ export default function GhostApp() {
           <span>DON&apos;T LET THE IMPORTANT PART DISAPPEAR.</span>
         </div>
         <p>
-          Record only with everyone&apos;s knowledge and consent.
-          Recording laws and workplace policies vary. Verify AI-generated
-          decisions and commitments before acting. G.H.O.S.T. meeting history stays in this browser. Audio and transcripts
-          are processed by Google Gemini. Free-tier API content may be used to
-          improve Google products; paid-tier API content is not. G.H.O.S.T.
-          attempts to delete uploaded audio and completed analysis interactions.
-          Provider retention may apply if cleanup fails or a session is abandoned.
-          <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Review Gemini API data handling</a>.
+          Record only with everyone&apos;s knowledge and consent. Recording laws and workplace policies vary. Verify AI-generated decisions before acting. Meeting history stays in this browser. Audio and transcripts are processed by Google Gemini. Unpaid API projects may use submitted content to improve products and involve human review; do not submit sensitive, confidential or personal information. An active Cloud Billing account changes the API data-use terms even when free quota is used, but charges may apply above free allowances. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Review Gemini API terms</a>.
         </p>
         <span className="version">EARLY ACCESS BUILD · 04</span>
       </footer>
