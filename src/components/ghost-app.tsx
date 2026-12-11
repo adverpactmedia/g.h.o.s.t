@@ -708,7 +708,7 @@ export default function GhostApp() {
           </span>
           <a
             className="stablocity-nav-link"
-            href="https://stablocity-buisness-relationship.onrender.com/"
+            href="https://stablocity-client-demo.onrender.com/"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open STABLOCITY CRM"
