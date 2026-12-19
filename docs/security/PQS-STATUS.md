@@ -61,3 +61,21 @@ Until the transport gates pass, describe G.H.O.S.T. as an authenticated, rate-li
 - Therefore, Supabase Auth, durable shared rate limiting and the handoff idempotency ledger cannot be accepted as operational against the live project.
 - Do not promote this preview or claim G.H.O.S.T. production-ready until the Supabase project is reactivated (without unapproved spend), required environment variables are configured directly in Vercel, migrations are applied, and live sign-in/rate-limit/handoff tests pass.
 
+
+## Provider transport capability update — 2026-12-19
+
+Official provider documentation now supports the following transport assessment:
+
+- Vercel: incoming TLS has preferred hybrid X25519MLKEM768 since 2025-11-07. Managed Node.js and Python runtimes also offer hybrid key exchange for outgoing TLS by default. This covers the Vercel side of the G.H.O.S.T. browser/API path, subject to the destination supporting it.
+- Google APIs: Google states that google.com and *.googleapis.com endpoints implement NIST-standardized ML-KEM in hybrid mode. The Vercel Node runtime and Google API endpoint therefore have provider-level support for the Gemini API path.
+- Supabase: its 2026-12-04 guidance says Project APIs (Data API, Auth, Storage, Edge Functions and Realtime) negotiate X25519MLKEM768 over TLS 1.3 by default with compatible clients. Direct PostgreSQL and pooler connections are separate and must not be assumed PQ-protected. G.H.O.S.T. uses Supabase Auth/REST/RPC APIs, not a direct PostgreSQL socket.
+
+These are provider capability statements, not a packet capture or negotiated-group result from this deployment. The configured Supabase project is inactive, so the actual G.H.O.S.T. API path remains untested.
+
+Important distinction: hybrid TLS key exchange protects traffic confidentiality against harvest-now-decrypt-later attacks. It does not make TLS certificates, Supabase Auth JWT signatures, webhook HMACs, or every stored-data operation post-quantum. Supabase currently documents ES256 as the default signing algorithm for new Auth projects; the active project's signing algorithm is unknown while the project is inactive. Publicly trusted post-quantum TLS certificates are not yet available.
+
+Provider references:
+- Vercel: https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography
+- Supabase: https://supabase.com/blog/post-quantum-cryptography-and-your-supabase-project
+- Google Cloud: https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap
+
