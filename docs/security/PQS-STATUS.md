@@ -52,3 +52,12 @@ The HMAC-SHA256 webhook is a shared-secret message authentication mechanism, not
 ## Release language
 
 Until the transport gates pass, describe G.H.O.S.T. as an authenticated, rate-limited meeting capture and analysis front end with an HMAC-authenticated STABLOCITY handoff. HMAC authentication is not a digital signature and does not establish PQ-secure transport. Do not describe it as end-to-end post-quantum secure, zero-retention, or fully private from the AI provider.
+
+## Deployment dependency check — 2026-12-19
+
+- The Vercel project g-h-o-s-t has a ready preview deployment for this branch. The production alias remains on an older main deployment; this candidate has not been promoted.
+- The configured Supabase project supabase-teal-pebble is currently INACTIVE. Database migration inspection timed out because the project is not active.
+- The branch-specific Vercel preview environment contains GHOST_SESSION_SECRET and STABLOCITY_GHOST_WEBHOOK_SECRET. The required Supabase service-role and public anon-key variables are not provisioned for this preview. The configured Supabase URL points to the inactive project.
+- Therefore, Supabase Auth, durable shared rate limiting and the handoff idempotency ledger cannot be accepted as operational against the live project.
+- Do not promote this preview or claim G.H.O.S.T. production-ready until the Supabase project is reactivated (without unapproved spend), required environment variables are configured directly in Vercel, migrations are applied, and live sign-in/rate-limit/handoff tests pass.
+
