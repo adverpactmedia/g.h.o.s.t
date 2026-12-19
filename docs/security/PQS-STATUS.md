@@ -51,4 +51,4 @@ The HMAC-SHA256 webhook is a shared-secret message authentication mechanism, not
 
 ## Release language
 
-Until the transport gates pass, describe G.H.O.S.T. as an authenticated, rate-limited meeting capture and analysis front end with a signed STABLOCITY handoff. Do not describe it as end-to-end post-quantum secure, zero-retention, or fully private from the AI provider.
+Until the transport gates pass, describe G.H.O.S.T. as an authenticated, rate-limited meeting capture and analysis front end with an HMAC-authenticated STABLOCITY handoff. HMAC authentication is not a digital signature and does not establish PQ-secure transport. Do not describe it as end-to-end post-quantum secure, zero-retention, or fully private from the AI provider.
